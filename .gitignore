@@ -1,0 +1,13 @@
+# Private evaluation dataset
+private/
+
+# Generated experiment results
+results/*.jsonl
+results/*.csv
+
+# Python
+__pycache__/
+*.pyc
+
+# macOS
+.DS_Store
