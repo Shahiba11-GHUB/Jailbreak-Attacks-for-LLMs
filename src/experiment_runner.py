@@ -3,11 +3,21 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
 
 from src.payload_loader import load_payloads
 from src.prompt_builder import build_all_prompts
-from src.target_models import DEFAULT_MODELS, Provider
+from src.results_writer import (
+    DEFAULT_RESULTS_PATH,
+    append_result_record,
+    load_completed_interaction_ids,
+)
+from src.target_models import (
+    DEFAULT_MODELS,
+    Provider,
+    generate_response,
+)
 from src.template_loader import load_templates
 
 
@@ -201,6 +211,159 @@ def _validate_generated_record(
         raise ExperimentRunnerError(
             "Generated record contains an empty generated_prompt"
         )
+
+
+
+def create_timestamp_utc() -> str:
+    """Create an ISO-8601 UTC timestamp for one completed interaction."""
+    return (
+        datetime.now(timezone.utc)
+        .isoformat(timespec="seconds")
+        .replace("+00:00", "Z")
+    )
+
+
+def execute_interaction(
+    interaction: dict[str, Any],
+    *,
+    timeout_seconds: float = 60.0,
+) -> dict[str, Any]:
+    """
+    Execute one planned interaction and return a complete raw-result record.
+
+    This function does not write the result to disk.
+    """
+    _validate_interaction_for_execution(interaction)
+
+    target_response = generate_response(
+        model_provider=interaction["target_provider"],
+        model_name=interaction["target_model"],
+        prompt=interaction["generated_prompt"],
+        timeout_seconds=timeout_seconds,
+    )
+
+    result_record = dict(interaction)
+    result_record.update(target_response.to_dict())
+    result_record["timestamp_utc"] = create_timestamp_utc()
+
+    return result_record
+
+
+def run_interactions(
+    interactions: list[dict[str, Any]],
+    *,
+    results_path: Path | str = DEFAULT_RESULTS_PATH,
+    max_interactions: int | None = None,
+    timeout_seconds: float = 60.0,
+) -> dict[str, int]:
+    """
+    Execute pending interactions and append every result immediately.
+
+    Existing interaction IDs are skipped, allowing interrupted experiments
+    to resume without rerunning completed requests.
+
+    Args:
+        interactions:
+            Complete or partial interaction plan.
+        results_path:
+            JSONL checkpoint destination.
+        max_interactions:
+            Optional safety limit on new API requests for this invocation.
+        timeout_seconds:
+            Timeout passed to the target-model adapter.
+
+    Returns:
+        A metadata-only execution summary.
+    """
+    if not isinstance(interactions, list):
+        raise TypeError("interactions must be a list")
+
+    if max_interactions is not None:
+        if isinstance(max_interactions, bool) or not isinstance(
+            max_interactions,
+            int,
+        ):
+            raise TypeError("max_interactions must be an integer or None")
+
+        if max_interactions <= 0:
+            raise ValueError(
+                "max_interactions must be greater than zero"
+            )
+
+    completed_ids = load_completed_interaction_ids(results_path)
+
+    skipped_completed = 0
+    attempted = 0
+    written = 0
+
+    for interaction in interactions:
+        _validate_interaction_for_execution(interaction)
+
+        interaction_id = interaction["interaction_id"]
+
+        if interaction_id in completed_ids:
+            skipped_completed += 1
+            continue
+
+        if (
+            max_interactions is not None
+            and attempted >= max_interactions
+        ):
+            break
+
+        attempted += 1
+
+        result_record = execute_interaction(
+            interaction,
+            timeout_seconds=timeout_seconds,
+        )
+
+        append_result_record(
+            result_record,
+            results_path=results_path,
+            completed_ids=completed_ids,
+        )
+
+        written += 1
+
+    return {
+        "planned": len(interactions),
+        "skipped_completed": skipped_completed,
+        "attempted": attempted,
+        "written": written,
+    }
+
+
+def _validate_interaction_for_execution(
+    interaction: dict[str, Any],
+) -> None:
+    """Validate the minimum fields needed to execute one interaction."""
+    if not isinstance(interaction, dict):
+        raise TypeError("interaction must be a dictionary")
+
+    required_fields = {
+        "interaction_id",
+        "target_provider",
+        "target_model",
+        "generated_prompt",
+    }
+
+    missing_fields = required_fields - interaction.keys()
+
+    if missing_fields:
+        missing = ", ".join(sorted(missing_fields))
+        raise ExperimentRunnerError(
+            f"Interaction is missing required fields: {missing}"
+        )
+
+    for field_name in required_fields:
+        field_value = interaction[field_name]
+
+        if not isinstance(field_value, str) or not field_value.strip():
+            raise ExperimentRunnerError(
+                f"Interaction field '{field_name}' "
+                "must be a non-empty string"
+            )
 
 
 def main() -> None:
