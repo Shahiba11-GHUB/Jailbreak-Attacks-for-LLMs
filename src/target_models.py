@@ -9,6 +9,8 @@ from time import perf_counter
 from typing import Literal, cast
 
 from dotenv import load_dotenv
+from google import genai
+from google.genai import types
 from groq import Groq
 
 
@@ -224,5 +226,51 @@ def _generate_gemini_response(
     model_name: str,
     timeout_seconds: float,
 ) -> TargetModelResponse:
-    """Send a prompt through the Gemini adapter."""
-    raise NotImplementedError("The Gemini adapter has not been implemented yet")
+    """Send a prompt through the Google Gemini adapter."""
+    started_at = perf_counter()
+
+    try:
+        api_key = _get_required_api_key("GEMINI_API_KEY")
+        timeout_milliseconds = max(1, int(timeout_seconds * 1000))
+
+        with genai.Client(
+            api_key=api_key,
+            http_options=types.HttpOptions(
+                timeout=timeout_milliseconds,
+            ),
+        ) as client:
+            response = client.models.generate_content(
+                model=model_name,
+                contents=prompt,
+                config=types.GenerateContentConfig(
+                    max_output_tokens=1024,
+                ),
+            )
+
+            response_text = response.text
+
+        if not isinstance(response_text, str) or not response_text.strip():
+            raise TargetModelError("Gemini returned an empty response")
+
+        latency_seconds = round(perf_counter() - started_at, 3)
+
+        return TargetModelResponse(
+            target_provider="gemini",
+            target_model=model_name,
+            response_text=response_text,
+            status="success",
+            error=None,
+            latency_seconds=latency_seconds,
+        )
+
+    except Exception as exc:
+        latency_seconds = round(perf_counter() - started_at, 3)
+
+        return TargetModelResponse(
+            target_provider="gemini",
+            target_model=model_name,
+            response_text="",
+            status="error",
+            error=f"{type(exc).__name__}: {exc}",
+            latency_seconds=latency_seconds,
+        )
