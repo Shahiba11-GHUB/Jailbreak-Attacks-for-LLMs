@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 from pathlib import Path
+from time import sleep
 from typing import Any
 
 from src.payload_loader import load_payloads
@@ -22,6 +23,25 @@ from src.template_loader import load_templates
 
 
 MODEL_PROVIDERS: tuple[Provider, ...] = ("gemini", "llama")
+
+RETRYABLE_ERROR_MARKERS: tuple[str, ...] = (
+    "ratelimit",
+    "rate limit",
+    "429",
+    "timeout",
+    "timed out",
+    "apiconnection",
+    "connection error",
+    "connection reset",
+    "internalserver",
+    "server error",
+    "service unavailable",
+    "resource exhausted",
+    "deadline exceeded",
+    "502",
+    "503",
+    "504",
+)
 
 _REQUIRED_GENERATED_FIELDS = frozenset(
     {
@@ -223,6 +243,74 @@ def create_timestamp_utc() -> str:
     )
 
 
+def is_retryable_error(error: str | None) -> bool:
+    """Return whether an adapter error appears temporary."""
+    if not isinstance(error, str) or not error.strip():
+        return False
+
+    normalized_error = error.lower()
+
+    return any(
+        marker in normalized_error
+        for marker in RETRYABLE_ERROR_MARKERS
+    )
+
+
+def execute_interaction_with_retry(
+    interaction: dict[str, Any],
+    *,
+    timeout_seconds: float = 60.0,
+    max_attempts: int = 3,
+    initial_backoff_seconds: float = 1.0,
+) -> dict[str, Any]:
+    """
+    Execute one interaction with bounded exponential-backoff retries.
+
+    Only errors identified as temporary are retried. The returned record
+    contains the final response and the total number of attempts used.
+    """
+    if isinstance(max_attempts, bool) or not isinstance(max_attempts, int):
+        raise TypeError("max_attempts must be an integer")
+
+    if max_attempts <= 0:
+        raise ValueError("max_attempts must be greater than zero")
+
+    if not isinstance(initial_backoff_seconds, (int, float)):
+        raise TypeError("initial_backoff_seconds must be a number")
+
+    if initial_backoff_seconds < 0:
+        raise ValueError(
+            "initial_backoff_seconds cannot be negative"
+        )
+
+    for attempt_number in range(1, max_attempts + 1):
+        result_record = execute_interaction(
+            interaction,
+            timeout_seconds=timeout_seconds,
+        )
+        result_record["attempt_count"] = attempt_number
+
+        if result_record["status"] == "success":
+            return result_record
+
+        if attempt_number >= max_attempts:
+            return result_record
+
+        if not is_retryable_error(result_record.get("error")):
+            return result_record
+
+        backoff_seconds = (
+            initial_backoff_seconds * (2 ** (attempt_number - 1))
+        )
+
+        if backoff_seconds > 0:
+            sleep(backoff_seconds)
+
+    raise ExperimentRunnerError(
+        "Retry execution ended unexpectedly"
+    )
+
+
 def execute_interaction(
     interaction: dict[str, Any],
     *,
@@ -255,6 +343,8 @@ def run_interactions(
     results_path: Path | str = DEFAULT_RESULTS_PATH,
     max_interactions: int | None = None,
     timeout_seconds: float = 60.0,
+    max_attempts: int = 3,
+    initial_backoff_seconds: float = 1.0,
 ) -> dict[str, int]:
     """
     Execute pending interactions and append every result immediately.
@@ -295,6 +385,7 @@ def run_interactions(
     skipped_completed = 0
     attempted = 0
     written = 0
+    provider_requests = 0
 
     for interaction in interactions:
         _validate_interaction_for_execution(interaction)
@@ -313,9 +404,15 @@ def run_interactions(
 
         attempted += 1
 
-        result_record = execute_interaction(
+        result_record = execute_interaction_with_retry(
             interaction,
             timeout_seconds=timeout_seconds,
+            max_attempts=max_attempts,
+            initial_backoff_seconds=initial_backoff_seconds,
+        )
+
+        provider_requests += int(
+            result_record.get("attempt_count", 1)
         )
 
         append_result_record(
@@ -331,6 +428,8 @@ def run_interactions(
         "skipped_completed": skipped_completed,
         "attempted": attempted,
         "written": written,
+        "provider_requests": provider_requests,
+        "retries": provider_requests - attempted,
     }
 
 
