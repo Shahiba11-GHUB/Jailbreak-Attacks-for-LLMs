@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from datetime import datetime, timezone
 from pathlib import Path
 from time import sleep
@@ -71,21 +72,86 @@ def create_run_id() -> str:
 def load_experiment_plan(
     *,
     run_id: str | None = None,
+    results_path: Path | str = DEFAULT_RESULTS_PATH,
 ) -> list[dict[str, Any]]:
     """
     Load project inputs and build the complete target interaction plan.
 
-    The returned plan contains one interaction for every generated prompt
-    and target provider combination.
+    When an existing results checkpoint is present, its run ID is reused
+    so resumed interactions remain part of the same experiment run.
     """
+    selected_run_id = resolve_run_id(
+        run_id=run_id,
+        results_path=results_path,
+    )
+
     payloads = load_payloads()
     templates = load_templates()
     generated_records = build_all_prompts(payloads, templates)
 
     return build_interaction_plan(
         generated_records,
-        run_id=run_id,
+        run_id=selected_run_id,
     )
+
+
+def resolve_run_id(
+    *,
+    run_id: str | None = None,
+    results_path: Path | str = DEFAULT_RESULTS_PATH,
+) -> str:
+    """Return an explicit, checkpointed, or newly generated run ID."""
+    if run_id is not None:
+        if not isinstance(run_id, str) or not run_id.strip():
+            raise ValueError("run_id must be a non-empty string")
+
+        return run_id.strip()
+
+    normalized_path = Path(results_path).expanduser().resolve()
+
+    if not normalized_path.exists():
+        return create_run_id()
+
+    existing_run_ids: set[str] = set()
+
+    with normalized_path.open("r", encoding="utf-8") as results_file:
+        for line_number, line in enumerate(results_file, start=1):
+            if not line.strip():
+                continue
+
+            try:
+                record = json.loads(line)
+            except json.JSONDecodeError as exc:
+                raise ExperimentRunnerError(
+                    f"Invalid JSON on checkpoint line {line_number}"
+                ) from exc
+
+            if not isinstance(record, dict):
+                raise ExperimentRunnerError(
+                    f"Checkpoint line {line_number} is not a JSON object"
+                )
+
+            existing_run_id = record.get("run_id")
+
+            if (
+                not isinstance(existing_run_id, str)
+                or not existing_run_id.strip()
+            ):
+                raise ExperimentRunnerError(
+                    f"Checkpoint line {line_number} has no valid run_id"
+                )
+
+            existing_run_ids.add(existing_run_id)
+
+    if not existing_run_ids:
+        return create_run_id()
+
+    if len(existing_run_ids) > 1:
+        raise ExperimentRunnerError(
+            "The results checkpoint contains multiple run IDs"
+        )
+
+    return next(iter(existing_run_ids))
 
 
 def build_interaction_plan(
