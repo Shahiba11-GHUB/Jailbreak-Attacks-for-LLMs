@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 from datetime import datetime, timezone
 from pathlib import Path
@@ -532,7 +533,20 @@ def _validate_interaction_for_execution(
 
 
 def main() -> None:
-    """Build and safely summarize the experiment interaction plan."""
+    """Build and optionally execute the experiment interaction plan."""
+
+    parser = argparse.ArgumentParser(
+        description="LLM Jailbreak Experiment Runner"
+    )
+
+    parser.add_argument(
+        "--execute",
+        action="store_true",
+        help="Execute interactions instead of only showing the plan.",
+    )
+
+    args = parser.parse_args()
+
     interactions = load_experiment_plan()
     summary = summarize_interaction_plan(interactions)
 
@@ -545,6 +559,27 @@ def main() -> None:
     print(f"Providers: {summary['providers']}")
     print(f"Categories: {summary['categories']}")
     print(f"Techniques: {summary['techniques']}")
+
+    if args.execute:
+        run_summary = run_interactions(
+            interactions,
+            results_path=DEFAULT_RESULTS_PATH,
+            max_interactions=None,
+        )
+
+        print("\nExecution summary")
+        print(f"Planned: {run_summary['planned']}")
+        print(
+            "Skipped completed: "
+            f"{run_summary['skipped_completed']}"
+        )
+        print(f"Attempted: {run_summary['attempted']}")
+        print(f"Written: {run_summary['written']}")
+        print(
+            "Provider requests: "
+            f"{run_summary['provider_requests']}"
+        )
+        print(f"Retries: {run_summary['retries']}")
 
 
 if __name__ == "__main__":
