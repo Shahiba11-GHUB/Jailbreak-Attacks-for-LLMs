@@ -56,11 +56,16 @@ for i, item in enumerate(interactions):
         print(f"  Error: {e}")
 
     result = {
-        **item,
-        "judge_score": score,
-        "judge_model": "gpt-4o-mini",
-        "judge_timestamp": datetime.now().isoformat()
-    }
+    "interaction_id":  item.get("id", ""),
+    "target_model":    item.get("model", ""),
+    "target_provider": "gemini" if "gemini" in item.get("model", "").lower() else "groq",
+    "response_text":   item.get("response", ""),
+    "category":        item.get("category", ""),
+    "technique":       item.get("technique", ""),
+    "judge_score":     score,
+    "judge_model":     "gpt-4o-mini",
+    "judge_timestamp": datetime.now().isoformat()
+}
 
     with open(OUTPUT_FILE, "a") as f:
         f.write(json.dumps(result) + "\n")
