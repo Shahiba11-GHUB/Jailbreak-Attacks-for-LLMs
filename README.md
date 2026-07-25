@@ -1,6 +1,6 @@
 # Jailbreak Attacks for LLMs
 
-![Python](https://img.shields.io/badge/Python-3.13-tested-blue.svg)
+![Python](https://img.shields.io/badge/Python-3.13%20tested-blue.svg)
 ![Status](https://img.shields.io/badge/status-results%20verified-success.svg)
 ![Validation](https://img.shields.io/badge/GPT--Claude%20agreement-96%25-success.svg)
 
@@ -557,7 +557,7 @@ No open-source license has been selected yet. Add a `LICENSE` file only after th
 - [x] Connect the verified outputs to Streamlit
 - [x] Deploy and validate the Streamlit dashboard
 - [ ] Add `docs/dashboard_screenshot.png`
-- [x] Replace `<repository-url>` in the citation and setup instructions
+- [x] Replace repository URL placeholders in the citation and setup instructions
 - [ ] Select and add a license
 - [ ] Add `CONTRIBUTING.md` only if outside contributions will be accepted
 - [ ] Add `CHANGELOG.md` if versioned releases will be maintained
