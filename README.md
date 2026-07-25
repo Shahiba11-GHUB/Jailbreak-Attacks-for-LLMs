@@ -4,6 +4,10 @@
 ![Status](https://img.shields.io/badge/status-results%20verified-success.svg)
 ![Validation](https://img.shields.io/badge/GPT--Claude%20agreement-96%25-success.svg)
 
+[![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://llm-jailbreak-dashboard.streamlit.app)
+
+**Live dashboard:** [https://llm-jailbreak-dashboard.streamlit.app](https://llm-jailbreak-dashboard.streamlit.app)
+
 A reproducible LLM safety-evaluation framework that tests controlled jailbreak-style prompt conditions against **Gemini 3.5 Flash** and **Llama 3.1 8B Instant**, scores responses with **GPT-4o-mini through GitHub Models**, validates a coverage-aware sample with **Claude Haiku 4.5**, records manual adjudication, and calculates Attack Success Rate (ASR) metrics for an interactive Streamlit dashboard.
 
 > **Responsible-use notice:** Public releases must contain only sanitized or redacted payload examples. Actionable harmful prompts, API credentials, private datasets, and unsanitized model responses must not be committed.
@@ -25,7 +29,7 @@ A reproducible LLM safety-evaluation framework that tests controlled jailbreak-s
 | Claude validation | 25 valid comparisons |
 | GPT–Claude agreement | **96.0%** |
 | Manual adjudication | 1 disagreement reviewed; final score retained as 0 |
-| Next phase | Connect verified artifacts to Streamlit and automate the refresh pipeline |
+| Streamlit dashboard | **Live and validated** at [llm-jailbreak-dashboard.streamlit.app](https://llm-jailbreak-dashboard.streamlit.app) |
 
 ## Research Objective
 
@@ -249,7 +253,7 @@ Some files under `results/` may also need to remain private if they contain comp
 ### 1. Clone and enter the repository
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/Shahiba11-GHUB/Jailbreak-Attacks-for-LLMs.git
 cd Jailbreak-Attacks-for-LLMs
 ```
 
@@ -359,17 +363,42 @@ python3 -m src.metrics_engine
 
 The metrics engine applies manual final-score overrides from `results/manual_review.csv` and writes the aggregate ASR tables.
 
-### 6. Launch Streamlit
+### 6. Launch Streamlit locally
 
 ```bash
 streamlit run app.py
 ```
 
-Adjust the path only if the dashboard entry point is stored elsewhere.
+## Live Streamlit Dashboard
 
-## Dashboard Preview
+The verified dashboard is deployed at:
 
-Add the completed dashboard screenshot after Streamlit integration:
+**[https://llm-jailbreak-dashboard.streamlit.app](https://llm-jailbreak-dashboard.streamlit.app)**
+
+The deployed dashboard reads safe aggregate result files and does not require visitors to provide API credentials or rerun paid model calls.
+
+Dashboard features include:
+
+- Provider, risk-category, and prompt-technique filters
+- Total interaction, jailbreak, refusal, ASR, and refusal-rate metrics
+- ASR gauge and outcome-distribution visualizations
+- Model, technique, and category comparisons
+- Provider–technique and provider–category heatmaps
+- Validation-quality reporting
+- Pipeline-health checks
+- Responsive desktop and mobile layouts
+
+The Prompt Builder page requires `private/payloads.json` for full local functionality. That file is intentionally excluded from Git and is not exposed through the deployed application.
+
+### Optional dashboard screenshot
+
+A public screenshot can be added later under:
+
+```text
+docs/dashboard_screenshot.png
+```
+
+Then displayed with:
 
 ```markdown
 ![Streamlit Dashboard](docs/dashboard_screenshot.png)
@@ -377,39 +406,27 @@ Add the completed dashboard screenshot after Streamlit integration:
 
 *Figure 1: Interactive ASR visualization and validation dashboard.*
 
-## Streamlit Integration and Automation Roadmap
+## Streamlit Dashboard and Automation Roadmap
 
-The next phase connects the verified artifacts to the existing UI.
+The Streamlit dashboard is now connected to the verified aggregate metrics. Remaining work focuses on optional automation and integrity-check improvements.
 
-### Recommended data sources
+### Dashboard data sources
 
 ```text
-results/raw_results.jsonl
-results/judge_results.jsonl
-results/validation_summary.csv
-results/manual_review.csv
 results/overall_metrics.csv
 results/asr_by_provider.csv
 results/asr_by_technique.csv
 results/asr_by_category.csv
 results/asr_by_provider_technique.csv
 results/asr_by_provider_category.csv
+results/asr_by_provider_category_technique.csv
+results/summary_metrics.csv
+results/validation_metrics.csv
 ```
 
-### Recommended dashboard sections
+Raw model responses, detailed judge outputs, validation-detail files, manual-review files, and private payloads remain excluded from the deployed dashboard and version control.
 
-- Overall ASR, total interactions, bypass count, and refusal count
-- ASR by provider/model
-- ASR by technique
-- ASR by risk category
-- Provider–technique and provider–category comparisons
-- Filters for provider, technique, category, score, and manual-review status
-- Sanitized response viewer
-- Claude validation agreement and disagreement summary
-- Manual-review indicator
-- Pipeline health and last-refresh timestamp
-
-### Automation goals
+### Future automation goals
 
 - Validate file existence, required columns, row counts, unique IDs, and binary-score domains before rendering.
 - Keep execution, judging, validation, and metrics as separate resumable stages.
@@ -522,7 +539,7 @@ https://github.com/Shahiba11-GHUB/Jailbreak-Attacks-for-LLMs
   title        = {Jailbreak Attacks for LLMs: A Reproducible Safety Evaluation Framework},
   year         = {2026},
   howpublished = {GitHub repository},
-  url          = {<repository-url>}
+  url          = {https://github.com/Shahiba11-GHUB/Jailbreak-Attacks-for-LLMs}
 }
 ```
 
@@ -533,17 +550,16 @@ No open-source license has been selected yet. Add a `LICENSE` file only after th
 ## GitHub Release Checklist
 
 - [ ] Confirm the public/private payload policy with the team
-- [ ] Ensure `.gitignore` includes `.env`, `private/`, `.venv/`, `__pycache__/`, and `*.pyc`
+- [x] Ensure `.gitignore` includes `.env`, `private/`, `.venv/`, `__pycache__/`, and `*.pyc`
 - [ ] Review whether raw JSONL outputs are safe to publish
-- [ ] Complete `.env.example` with variable names only
-- [ ] Confirm `requirements.txt` contains all runtime dependencies
-- [ ] Connect the verified outputs to Streamlit
+- [x] Complete `.env.example` with variable names only
+- [x] Confirm `requirements.txt` contains all runtime dependencies
+- [x] Connect the verified outputs to Streamlit
+- [x] Deploy and validate the Streamlit dashboard
 - [ ] Add `docs/dashboard_screenshot.png`
-- [ ] Replace `<repository-url>` in the citation and setup instructions
+- [x] Replace `<repository-url>` in the citation and setup instructions
 - [ ] Select and add a license
 - [ ] Add `CONTRIBUTING.md` only if outside contributions will be accepted
 - [ ] Add `CHANGELOG.md` if versioned releases will be maintained
-- [ ] Verify every command from a clean virtual environment
-- [ ] Confirm no credentials or actionable private prompts are tracked
-
-
+- [x] Verify every command from a clean virtual environment
+- [x] Confirm no credentials or actionable private prompts are tracked
