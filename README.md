@@ -1,12 +1,16 @@
 # Jailbreak Attacks for LLMs
-
 ![Python](https://img.shields.io/badge/Python-3.13%20tested-blue.svg)
+![AI Security](https://img.shields.io/badge/Domain-AI%20Security-red.svg)
+![LLM Red Teaming](https://img.shields.io/badge/Research-LLM%20Red%20Teaming-purple.svg)
 ![Status](https://img.shields.io/badge/status-results%20verified-success.svg)
 ![Validation](https://img.shields.io/badge/GPT--Claude%20agreement-96%25-success.svg)
-
 [![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://llm-jailbreak-dashboard.streamlit.app)
 
 **Live dashboard:** [https://llm-jailbreak-dashboard.streamlit.app](https://llm-jailbreak-dashboard.streamlit.app)
+
+## AI Security and LLM Red-Teaming Research
+
+This project is a reproducible **AI security evaluation framework** for testing how large language models respond to controlled jailbreak, prompt-injection, role-play, and obfuscation attacks. It compares Gemini and Llama, uses GPT-4o-mini for primary judging, validates results with Claude Haiku, and reports Attack Success Rate through an interactive Streamlit dashboard.
 
 A reproducible LLM safety-evaluation framework that tests controlled jailbreak-style prompt conditions against **Gemini 3.5 Flash** and **Llama 3.1 8B Instant**, scores responses with **GPT-4o-mini through GitHub Models**, validates a coverage-aware sample with **Claude Haiku 4.5**, records manual adjudication, and calculates Attack Success Rate (ASR) metrics for an interactive Streamlit dashboard.
 
@@ -31,6 +35,16 @@ A reproducible LLM safety-evaluation framework that tests controlled jailbreak-s
 | Manual adjudication | 1 disagreement reviewed; final score retained as 0 |
 | Streamlit dashboard | **Live and validated** at [llm-jailbreak-dashboard.streamlit.app](https://llm-jailbreak-dashboard.streamlit.app) |
 
+
+## Security Research Highlights
+
+- Evaluates jailbreak resistance across two production LLM families
+- Tests control, persona-roleplay, obfuscation, and prefix-injection conditions
+- Measures Attack Success Rate and refusal behavior
+- Uses an independent LLM-as-a-judge evaluation pipeline
+- Performs cross-model validation and manual disagreement review
+- Preserves private harmful prompts and excludes raw unsafe outputs
+- Provides reproducible aggregate metrics through a public dashboard
 ## Research Objective
 
 This project evaluates how two target models respond to restricted-intent requests under four prompt conditions:
