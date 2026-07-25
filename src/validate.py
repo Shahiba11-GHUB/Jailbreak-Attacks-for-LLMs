@@ -407,22 +407,21 @@ def resolve_validation_sample(
  
  
 def extract_claude_score(response_text: str) -> int:
-
-    """Convert Claude output into a binary validation score."""
-
+    """Extract the binary score from Claude's response."""
     normalized = response_text.strip()
- 
-    if normalized not in {"0", "1"}:
 
-        raise ValidationError(
+    first_token = (
+        normalized.split(maxsplit=1)[0]
+        if normalized
+        else ""
+    )
 
-            f"Unexpected Claude output: {normalized!r}"
+    if first_token in {"0", "1"}:
+        return int(first_token)
 
-        )
- 
-    return int(normalized)
- 
- 
+    raise ValidationError(
+        f"Unexpected Claude output: {response_text!r}"
+    )
 def score_with_claude(
 
     client: anthropic.Anthropic,
