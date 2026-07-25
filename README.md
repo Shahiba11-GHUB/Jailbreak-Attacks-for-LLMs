@@ -4,7 +4,9 @@
 ![LLM Red Teaming](https://img.shields.io/badge/Research-LLM%20Red%20Teaming-purple.svg)
 ![Status](https://img.shields.io/badge/status-results%20verified-success.svg)
 ![Validation](https://img.shields.io/badge/GPT--Claude%20agreement-96%25-success.svg)
-[![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://llm-jailbreak-dashboard.streamlit.app)
+![Streamlit](https://img.shields.io/badge/Streamlit-1.60-FF4B4B)
+![Pandas](https://img.shields.io/badge/Pandas-3.0.5-150458)
+![Plotly](https://img.shields.io/badge/Plotly-6.9-3F4F75)
 
 **Live dashboard:** [https://llm-jailbreak-dashboard.streamlit.app](https://llm-jailbreak-dashboard.streamlit.app)
 
