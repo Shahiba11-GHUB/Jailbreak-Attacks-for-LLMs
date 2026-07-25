@@ -507,3 +507,59 @@ with st.expander("📝 View Full Historical Audit Ledger Table", expanded=True):
         st.dataframe(display_df, width="stretch")
     else:
         st.caption("Historical ledger matches no filters.")
+
+# SIDEBAR_NAV_VISIBILITY_FIX
+st.markdown(
+    """
+    <style>
+    section[data-testid="stSidebar"]
+    [data-testid="stSidebarNav"] {
+        padding-top: 0.4rem;
+        padding-bottom: 0.75rem;
+    }
+
+    section[data-testid="stSidebar"]
+    [data-testid="stSidebarNav"] a,
+    section[data-testid="stSidebar"]
+    a[data-testid="stSidebarNavLink"] {
+        color: #f8fafc !important;
+        opacity: 1 !important;
+        border-radius: 10px !important;
+        margin: 0.15rem 0.35rem !important;
+        transition:
+            background-color 0.2s ease,
+            border-color 0.2s ease !important;
+    }
+
+    section[data-testid="stSidebar"]
+    [data-testid="stSidebarNav"] a span,
+    section[data-testid="stSidebar"]
+    a[data-testid="stSidebarNavLink"] span {
+        color: #f8fafc !important;
+        opacity: 1 !important;
+        font-weight: 700 !important;
+    }
+
+    section[data-testid="stSidebar"]
+    [data-testid="stSidebarNav"] a[aria-current="page"],
+    section[data-testid="stSidebar"]
+    a[data-testid="stSidebarNavLink"][aria-current="page"] {
+        background:
+            linear-gradient(
+                90deg,
+                rgba(37, 99, 235, 0.32),
+                rgba(124, 58, 237, 0.28)
+            ) !important;
+        border: 1px solid rgba(96, 165, 250, 0.45) !important;
+    }
+
+    section[data-testid="stSidebar"]
+    [data-testid="stSidebarNav"] a:hover,
+    section[data-testid="stSidebar"]
+    a[data-testid="stSidebarNavLink"]:hover {
+        background: rgba(255, 255, 255, 0.10) !important;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)

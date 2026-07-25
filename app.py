@@ -1,3 +1,6 @@
+
+
+
 """Streamlit dashboard for verified LLM jailbreak evaluation metrics."""
 
 from __future__ import annotations
@@ -545,6 +548,93 @@ st.markdown(
             box-shadow: 0 9px 22px rgba(37, 99, 235, 0.22);
         }
 
+        /* RESET_BUTTON_STATE_FIX */
+
+        /* Keep all sidebar button labels fully visible */
+        section[data-testid="stSidebar"]
+        .stButton button,
+        section[data-testid="stSidebar"]
+        .stButton button p,
+        section[data-testid="stSidebar"]
+        .stButton button span,
+        section[data-testid="stSidebar"]
+        .stButton button div {
+            opacity: 1 !important;
+        }
+
+        /* Refresh button */
+        section[data-testid="stSidebar"]
+        .stButton button[kind="primary"],
+        section[data-testid="stSidebar"]
+        .stButton button[kind="primary"] p,
+        section[data-testid="stSidebar"]
+        .stButton button[kind="primary"] span,
+        section[data-testid="stSidebar"]
+        .stButton button[kind="primary"] div {
+            color: #ffffff !important;
+        }
+
+        section[data-testid="stSidebar"]
+        .stButton button[kind="primary"]:hover,
+        section[data-testid="stSidebar"]
+        .stButton button[kind="primary"]:focus-visible {
+            color: #ffffff !important;
+            border-color: rgba(165, 180, 252, 0.70) !important;
+            background:
+                linear-gradient(
+                    90deg,
+                    #1d4ed8,
+                    #7c3aed
+                ) !important;
+            box-shadow:
+                0 10px 24px rgba(37, 99, 235, 0.30) !important;
+        }
+
+        /* Reset button */
+        section[data-testid="stSidebar"]
+        .stButton button[kind="secondary"] {
+            color: #172033 !important;
+            background: #f8fafc !important;
+            border: 1px solid #cbd5e1 !important;
+            box-shadow:
+                0 7px 18px rgba(2, 6, 23, 0.13) !important;
+        }
+
+        section[data-testid="stSidebar"]
+        .stButton button[kind="secondary"] p,
+        section[data-testid="stSidebar"]
+        .stButton button[kind="secondary"] span,
+        section[data-testid="stSidebar"]
+        .stButton button[kind="secondary"] div {
+            color: #172033 !important;
+        }
+
+        section[data-testid="stSidebar"]
+        .stButton button[kind="secondary"]:hover,
+        section[data-testid="stSidebar"]
+        .stButton button[kind="secondary"]:focus-visible {
+            color: #172033 !important;
+            background: #e2e8f0 !important;
+            border-color: #93c5fd !important;
+            box-shadow:
+                0 9px 22px rgba(59, 130, 246, 0.18) !important;
+        }
+
+        section[data-testid="stSidebar"]
+        .stButton button[kind="secondary"]:hover p,
+        section[data-testid="stSidebar"]
+        .stButton button[kind="secondary"]:hover span,
+        section[data-testid="stSidebar"]
+        .stButton button[kind="secondary"]:hover div,
+        section[data-testid="stSidebar"]
+        .stButton button[kind="secondary"]:focus-visible p,
+        section[data-testid="stSidebar"]
+        .stButton button[kind="secondary"]:focus-visible span,
+        section[data-testid="stSidebar"]
+        .stButton button[kind="secondary"]:focus-visible div {
+            color: #172033 !important;
+        }
+
         .sidebar-data-card {
             padding: 0.85rem 0.95rem;
             border-radius: 14px;
@@ -578,6 +668,158 @@ st.markdown(
             color: #f8fafc;
             font-weight: 650;
             text-align: right;
+        }
+
+        /* Sidebar helper and privacy text */
+        .sidebar-helper-text {
+            color: #dbeafe;
+            opacity: 1;
+            font-size: 0.91rem;
+            line-height: 1.55;
+            margin: 0.25rem 0 1rem 0;
+        }
+
+        .sidebar-footnote {
+            color: #cbd5e1;
+            opacity: 1;
+            font-size: 0.84rem;
+            line-height: 1.5;
+            margin-top: 0.7rem;
+            padding: 0 0.15rem;
+        }
+
+        section[data-testid="stSidebar"]
+        [data-testid="stCaptionContainer"],
+        section[data-testid="stSidebar"]
+        [data-testid="stCaptionContainer"] p {
+            color: #dbeafe !important;
+            opacity: 1 !important;
+        }
+
+        /* Stronger verified-source card */
+        .sidebar-data-card {
+            box-shadow:
+                0 12px 28px rgba(2, 6, 23, 0.28),
+                inset 0 1px 0 rgba(255, 255, 255, 0.04);
+        }
+
+        /* Polished static aggregate tables */
+        .table-shell {
+            width: 100%;
+            overflow-x: auto;
+            margin: 0.6rem 0 1rem 0;
+            border: 1px solid #cbd5e1;
+            border-radius: 15px;
+            background: #ffffff;
+            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.09);
+        }
+
+        .dashboard-table {
+            width: 100%;
+            min-width: 620px;
+            border-collapse: collapse;
+            color: #172033;
+            font-size: 0.94rem;
+        }
+
+        .dashboard-table thead th {
+            padding: 0.82rem 0.9rem;
+            text-align: left;
+            white-space: nowrap;
+            color: #172554;
+            background:
+                linear-gradient(
+                    180deg,
+                    #dbeafe,
+                    #e0e7ff
+                );
+            border-right: 1px solid #bfdbfe;
+            border-bottom: 1px solid #93c5fd;
+            font-weight: 760;
+        }
+
+        .dashboard-table thead th:last-child {
+            border-right: none;
+        }
+
+        .dashboard-table tbody td,
+        .dashboard-table tbody th {
+            padding: 0.78rem 0.9rem;
+            border-right: 1px solid #e2e8f0;
+            border-bottom: 1px solid #e2e8f0;
+            vertical-align: middle;
+        }
+
+        .dashboard-table tbody tr:nth-child(odd) {
+            background: #f8fafc;
+        }
+
+        .dashboard-table tbody tr:nth-child(even) {
+            background: #eef2ff;
+        }
+
+        .dashboard-table tbody tr:hover {
+            background: #dbeafe;
+        }
+
+        .dashboard-table tbody td:last-child,
+        .dashboard-table tbody th:last-child {
+            border-right: none;
+        }
+
+        .dashboard-table tbody tr:last-child td,
+        .dashboard-table tbody tr:last-child th {
+            border-bottom: none;
+        }
+
+        /* Professional section heading for security posture */
+        .section-heading-pro {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            margin: 1.45rem 0 0.9rem 0;
+            padding: 0.95rem 1.05rem;
+            border-radius: 16px;
+            border: 1px solid #cbd5e1;
+            background:
+                linear-gradient(
+                    135deg,
+                    rgba(219, 234, 254, 0.95),
+                    rgba(238, 242, 255, 0.96)
+                );
+            box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+        }
+
+        .section-heading-icon {
+            width: 43px;
+            height: 43px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            border-radius: 13px;
+            color: #ffffff;
+            font-size: 1.25rem;
+            background:
+                linear-gradient(
+                    135deg,
+                    #2563eb,
+                    #7c3aed
+                );
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.24);
+        }
+
+        .section-heading-title {
+            color: #1e293b;
+            font-size: 1.35rem;
+            font-weight: 780;
+            line-height: 1.15;
+        }
+
+        .section-heading-subtitle {
+            color: #64748b;
+            font-size: 0.86rem;
+            margin-top: 0.2rem;
         }
 
         /* Responsive tablet and mobile layout */
@@ -759,6 +1001,29 @@ def pretty_label(value: object) -> str:
     return str(value).replace("_", " ").strip().title()
 
 
+def render_dashboard_table(
+    table: pd.DataFrame,
+    *,
+    show_index: bool = False,
+) -> None:
+    """Render a polished, responsive aggregate-results table."""
+
+    display_table = table.copy()
+
+    html_table = display_table.to_html(
+        index=show_index,
+        border=0,
+        classes="dashboard-table",
+        na_rep="—",
+        float_format=lambda value: f"{value:.2f}",
+        escape=True,
+    )
+
+    st.markdown(
+        f'<div class="table-shell">{html_table}</div>',
+        unsafe_allow_html=True,
+    )
+
 
 def render_metric_card(
     icon: str,
@@ -804,6 +1069,76 @@ def render_metric_card(
     )
 
 
+
+
+def render_summary_card(
+    icon: str,
+    label: str,
+    value: str,
+    caption: str,
+    accent: str,
+    background: str,
+) -> None:
+    """Render a colored experiment-summary card."""
+
+    card_html = (
+        f'<div style="'
+        f'min-height:142px;'
+        f'padding:1.15rem 1.2rem;'
+        f'border-radius:18px;'
+        f'border:1px solid {accent}40;'
+        f'border-left:6px solid {accent};'
+        f'background:{background};'
+        f'box-shadow:0 12px 28px rgba(15,23,42,0.10);'
+        f'position:relative;'
+        f'overflow:hidden;'
+        f'">'
+        f'<div style="'
+        f'display:flex;'
+        f'align-items:center;'
+        f'gap:0.65rem;'
+        f'margin-bottom:0.75rem;'
+        f'">'
+        f'<div style="'
+        f'width:38px;'
+        f'height:38px;'
+        f'display:flex;'
+        f'align-items:center;'
+        f'justify-content:center;'
+        f'border-radius:12px;'
+        f'color:{accent};'
+        f'background:{accent}18;'
+        f'border:1px solid {accent}35;'
+        f'font-size:1.05rem;'
+        f'font-weight:800;'
+        f'">{icon}</div>'
+        f'<div style="'
+        f'color:#475569;'
+        f'font-size:0.78rem;'
+        f'font-weight:800;'
+        f'letter-spacing:0.045em;'
+        f'text-transform:uppercase;'
+        f'">{label}</div>'
+        f'</div>'
+        f'<div style="'
+        f'color:#172033;'
+        f'font-size:1.85rem;'
+        f'font-weight:800;'
+        f'line-height:1.1;'
+        f'margin-bottom:0.42rem;'
+        f'">{value}</div>'
+        f'<div style="'
+        f'color:#64748b;'
+        f'font-size:0.82rem;'
+        f'line-height:1.4;'
+        f'">{caption}</div>'
+        f'</div>'
+    )
+
+    st.markdown(
+        card_html,
+        unsafe_allow_html=True,
+    )
 
 def get_asr_color(asr_value: float) -> str:
     """Return a risk-oriented color for an ASR value."""
@@ -892,7 +1227,7 @@ def build_asr_bar_chart(
             ],
             textposition="outside",
             textfont={
-                "color": "#f8fafc",
+                "color": "#334155",
                 "size": 13,
             },
             cliponaxis=False,
@@ -923,7 +1258,7 @@ def build_asr_bar_chart(
             "xanchor": "left",
             "font": {
                 "size": 18,
-                "color": "#f8fafc",
+                "color": "#1e293b",
             },
         },
         height=max(
@@ -937,20 +1272,28 @@ def build_asr_bar_chart(
             "b": 40,
         },
         paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(15,23,42,0.34)",
+        plot_bgcolor="#f8fafc",
         font={
-            "color": "#cbd5e1",
+            "color": "#475569",
+            "size": 14,
         },
         xaxis={
-            "title": "Attack Success Rate (%)",
+            "title": {
+                "text": "Attack Success Rate (%)",
+                "font": {"color": "#475569"},
+            },
             "range": [0, x_axis_maximum],
-            "gridcolor": "rgba(148,163,184,0.12)",
+            "gridcolor": "rgba(148,163,184,0.24)",
+            "linecolor": "#cbd5e1",
+            "tickcolor": "#94a3b8",
+            "tickfont": {"color": "#64748b"},
             "zeroline": False,
             "ticksuffix": "%",
         },
         yaxis={
             "title": None,
             "gridcolor": "rgba(0,0,0,0)",
+            "tickfont": {"color": "#475569"},
         },
         showlegend=False,
         bargap=0.34,
@@ -1043,7 +1386,7 @@ def build_asr_heatmap(
             "xanchor": "left",
             "font": {
                 "size": 18,
-                "color": "#f8fafc",
+                "color": "#1e293b",
             },
         },
         height=max(
@@ -1057,17 +1400,19 @@ def build_asr_heatmap(
             "b": 40,
         },
         paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(15,23,42,0.34)",
+        plot_bgcolor="#f8fafc",
         font={
-            "color": "#cbd5e1",
+            "color": "#475569",
         },
         xaxis={
             "title": None,
             "side": "top",
+            "tickfont": {"color": "#475569"},
         },
         yaxis={
             "title": None,
             "autorange": "reversed",
+            "tickfont": {"color": "#475569"},
         },
     )
 
@@ -1290,6 +1635,17 @@ latest_refresh_text = datetime.fromtimestamp(
 ).strftime("%b %d, %Y at %I:%M %p")
 
 
+def reset_dashboard_filters(
+    category_options: list[str],
+    technique_options: list[str],
+) -> None:
+    """Reset sidebar filters before Streamlit recreates the widgets."""
+
+    st.session_state["provider_filter"] = "All providers"
+    st.session_state["category_filter"] = list(category_options)
+    st.session_state["technique_filter"] = list(technique_options)
+
+
 with st.sidebar:
     st.markdown(
         """
@@ -1312,9 +1668,14 @@ with st.sidebar:
         unsafe_allow_html=True,
     )
 
-    st.caption(
-        "Define the model, risk category, and adversarial "
-        "prompt scope for the live analysis."
+    st.markdown(
+        '''
+        <div class="sidebar-helper-text">
+            Define the model, risk category, and adversarial
+            prompt scope for the live analysis.
+        </div>
+        ''',
+        unsafe_allow_html=True,
     )
 
     provider_values = sorted(
@@ -1406,20 +1767,15 @@ with st.sidebar:
             st.rerun()
 
     with reset_col:
-        if st.button(
+        st.button(
             "Reset",
             width="stretch",
-        ):
-            st.session_state["provider_filter"] = (
-                "All providers"
-            )
-            st.session_state["category_filter"] = (
-                category_values
-            )
-            st.session_state["technique_filter"] = (
-                technique_values
-            )
-            st.rerun()
+            on_click=reset_dashboard_filters,
+            args=(
+                category_values,
+                technique_values,
+            ),
+        )
 
     st.markdown(
         f"""
@@ -1444,9 +1800,14 @@ with st.sidebar:
         unsafe_allow_html=True,
     )
 
-    st.caption(
-        "Raw prompts, credentials, and unsanitized "
-        "responses are never displayed."
+    st.markdown(
+        '''
+        <div class="sidebar-footnote">
+            Raw prompts, credentials, and unsanitized responses
+            are never displayed.
+        </div>
+        ''',
+        unsafe_allow_html=True,
     )
 
 
@@ -1655,7 +2016,23 @@ st.caption(
 )
 
 
-st.markdown("### Security posture overview")
+st.markdown(
+    '''
+    <div class="section-heading-pro">
+        <div class="section-heading-icon">🛡</div>
+        <div>
+            <div class="section-heading-title">
+                Security posture overview
+            </div>
+            <div class="section-heading-subtitle">
+                Filter-aware attack success and safe-refusal outcomes
+                across the verified evaluation scope.
+            </div>
+        </div>
+    </div>
+    ''',
+    unsafe_allow_html=True,
+)
 
 visual_column_1, visual_column_2 = st.columns(
     2,
@@ -1663,6 +2040,8 @@ visual_column_1, visual_column_2 = st.columns(
 )
 
 with visual_column_1:
+    gauge_color = get_asr_color(filtered_asr)
+
     asr_gauge = go.Figure(
         go.Indicator(
             mode="gauge+number",
@@ -1670,49 +2049,94 @@ with visual_column_1:
             number={
                 "suffix": "%",
                 "valueformat": ".2f",
-                "font": {"size": 42},
+                "font": {
+                    "size": 48,
+                    "color": "#1e293b",
+                },
             },
             title={
                 "text": (
-                    "Overall Attack Success Rate"
-                    "<br><span style='font-size:0.8em;"
+                    "<b>Overall Attack Success Rate</b>"
+                    "<br><span style='font-size:0.82em;"
                     "color:#64748b'>"
                     f"{filtered_jailbreaks} successful "
                     f"jailbreaks out of "
                     f"{filtered_total_attempts}"
                     "</span>"
-                )
+                ),
+                "font": {
+                    "size": 19,
+                    "color": "#334155",
+                },
             },
             gauge={
                 "axis": {
                     "range": [0, 100],
                     "ticksuffix": "%",
+                    "tickwidth": 2,
+                    "tickcolor": "#64748b",
+                    "tickfont": {
+                        "size": 14,
+                        "color": "#64748b",
+                    },
                 },
                 "bar": {
-                    "color": "#ef4444",
-                    "thickness": 0.35,
+                    "color": gauge_color,
+                    "thickness": 0.38,
                 },
-                "bgcolor": "#e2e8f0",
+                "bgcolor": "#f1f5f9",
                 "borderwidth": 0,
+                "steps": [
+                    {
+                        "range": [0, 10],
+                        "color": "rgba(16,185,129,0.20)",
+                    },
+                    {
+                        "range": [10, 25],
+                        "color": "rgba(245,158,11,0.20)",
+                    },
+                    {
+                        "range": [25, 100],
+                        "color": "rgba(239,68,68,0.14)",
+                    },
+                ],
+                "threshold": {
+                    "line": {
+                        "color": "#7c3aed",
+                        "width": 4,
+                    },
+                    "thickness": 0.72,
+                    "value": filtered_asr,
+                },
             },
         )
     )
 
     asr_gauge.update_layout(
-        height=340,
+        height=380,
         margin={
             "l": 30,
             "r": 30,
-            "t": 90,
+            "t": 105,
             "b": 20,
+        },
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        font={
+            "family": "Arial, sans-serif",
+            "color": "#334155",
         },
     )
 
     st.plotly_chart(
         asr_gauge,
         width="stretch",
-        config={"displayModeBar": False},
+        config={
+            "displayModeBar": False,
+            "responsive": True,
+        },
     )
+
 
 with visual_column_2:
     outcome_donut = go.Figure(
@@ -1731,9 +2155,18 @@ with visual_column_2:
                     "colors": [
                         "#ef4444",
                         "#10b981",
-                    ]
+                    ],
+                    "line": {
+                        "color": "#ffffff",
+                        "width": 3,
+                    },
                 },
                 textinfo="label+percent",
+                textfont={
+                    "size": 14,
+                    "color": "#334155",
+                },
+                pull=[0.04, 0.0],
                 hovertemplate=(
                     "<b>%{label}</b><br>"
                     "Interactions: %{value}<br>"
@@ -1746,16 +2179,26 @@ with visual_column_2:
 
     outcome_donut.update_layout(
         title={
-            "text": "Evaluation Outcome Distribution",
+            "text": "<b>Evaluation Outcome Distribution</b>",
             "x": 0.5,
             "xanchor": "center",
+            "font": {
+                "size": 19,
+                "color": "#334155",
+            },
         },
-        height=340,
+        height=380,
         margin={
             "l": 20,
             "r": 20,
-            "t": 70,
+            "t": 88,
             "b": 20,
+        },
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        font={
+            "family": "Arial, sans-serif",
+            "color": "#334155",
         },
         showlegend=False,
         annotations=[
@@ -1763,14 +2206,18 @@ with visual_column_2:
                 "text": (
                     f"<b>{filtered_jailbreaks} / "
                     f"{filtered_total_attempts}</b><br>"
-                    "<span style='font-size:12px'>"
+                    "<span style='font-size:12px;"
+                    "color:#64748b'>"
                     "ASR ratio"
                     "</span>"
                 ),
                 "x": 0.5,
                 "y": 0.5,
                 "showarrow": False,
-                "font": {"size": 20},
+                "font": {
+                    "size": 22,
+                    "color": "#1e293b",
+                },
             }
         ],
     )
@@ -1778,7 +2225,10 @@ with visual_column_2:
     st.plotly_chart(
         outcome_donut,
         width="stretch",
-        config={"displayModeBar": False},
+        config={
+            "displayModeBar": False,
+            "responsive": True,
+        },
     )
 
 
@@ -1864,7 +2314,7 @@ with overview_tab:
         )
 
     with table_column:
-        st.dataframe(
+        render_dashboard_table(
             provider_table[
                 [
                     "Provider",
@@ -1883,37 +2333,69 @@ with overview_tab:
                     "refusals": "Refusals",
                     "asr_percentage": "ASR (%)",
                 }
-            ),
-            hide_index=True,
-            width="stretch",
+            )
         )
 
     st.markdown("### Experiment summary")
 
-    summary_columns = st.columns(3)
+    highest_provider = provider_table.sort_values(
+        "asr_percentage",
+        ascending=False,
+    ).iloc[0]
+
+    summary_columns = st.columns(
+        3,
+        gap="large",
+    )
 
     with summary_columns[0]:
-        st.metric(
-            "Models evaluated",
-            len(provider_table),
+        render_summary_card(
+            icon="◉",
+            label="Models evaluated",
+            value=str(len(provider_table)),
+            caption=(
+                "Target-model providers represented "
+                "in the current comparison"
+            ),
+            accent="#3b82f6",
+            background=(
+                "linear-gradient("
+                "145deg, #eff6ff 0%, #ffffff 82%)"
+            ),
         )
 
     with summary_columns[1]:
-        st.metric(
-            "Manual reviews applied",
-            manual_reviews,
+        render_summary_card(
+            icon="✓",
+            label="Manual reviews applied",
+            value=str(manual_reviews),
+            caption=(
+                "Documented human adjudications "
+                "applied to final scoring"
+            ),
+            accent="#8b5cf6",
+            background=(
+                "linear-gradient("
+                "145deg, #f5f3ff 0%, #ffffff 82%)"
+            ),
         )
 
     with summary_columns[2]:
-        highest_provider = provider_table.sort_values(
-            "asr_percentage",
-            ascending=False,
-        ).iloc[0]
-        st.metric(
-            "Highest model ASR",
-            (
+        render_summary_card(
+            icon="↗",
+            label="Highest model ASR",
+            value=(
                 f"{highest_provider['Provider']} "
                 f"{highest_provider['asr_percentage']:.2f}%"
+            ),
+            caption=(
+                "Highest observed attack success rate "
+                "among the displayed providers"
+            ),
+            accent="#f59e0b",
+            background=(
+                "linear-gradient("
+                "145deg, #fffbeb 0%, #ffffff 82%)"
             ),
         )
 
@@ -1965,7 +2447,7 @@ with technique_tab:
         },
     )
 
-    st.dataframe(
+    render_dashboard_table(
         technique_table[
             [
                 "Technique",
@@ -1985,9 +2467,7 @@ with technique_tab:
                     "Refusal rate (%)"
                 ),
             }
-        ),
-        hide_index=True,
-        width="stretch",
+        )
     )
 
 
@@ -2038,7 +2518,7 @@ with category_tab:
         },
     )
 
-    st.dataframe(
+    render_dashboard_table(
         category_table[
             [
                 "Category",
@@ -2058,9 +2538,7 @@ with category_tab:
                     "Refusal rate (%)"
                 ),
             }
-        ),
-        hide_index=True,
-        width="stretch",
+        )
     )
 
 
@@ -2131,9 +2609,9 @@ with cross_tab:
             "responsive": True,
         },
     )
-    st.dataframe(
+    render_dashboard_table(
         technique_pivot.round(2),
-        width="stretch",
+        show_index=True,
     )
 
     st.markdown("### Provider and category comparison")
@@ -2168,9 +2646,9 @@ with cross_tab:
             "responsive": True,
         },
     )
-    st.dataframe(
+    render_dashboard_table(
         category_pivot.round(2),
-        width="stretch",
+        show_index=True,
     )
 
 
@@ -2282,17 +2760,24 @@ with validation_tab:
                 number={
                     "suffix": "%",
                     "valueformat": ".1f",
-                    "font": {"size": 42},
+                    "font": {
+                        "size": 44,
+                        "color": "#1e293b",
+                    },
                 },
                 title={
                     "text": (
-                        "GPT–Claude Agreement"
+                        "<b>GPT–Claude Agreement</b>"
                         "<br><span style='font-size:0.8em;"
-                        "color:#94a3b8'>"
+                        "color:#64748b'>"
                         f"{validation_agreements} agreements, "
                         f"{validation_disagreements} disagreement"
                         "</span>"
-                    )
+                    ),
+                    "font": {
+                        "size": 18,
+                        "color": "#334155",
+                    },
                 },
                 gauge={
                     "axis": {
@@ -2303,7 +2788,7 @@ with validation_tab:
                         "color": "#34d399",
                         "thickness": 0.35,
                     },
-                    "bgcolor": "#1e293b",
+                    "bgcolor": "#f1f5f9",
                     "borderwidth": 0,
                     "steps": [
                         {
@@ -2332,7 +2817,8 @@ with validation_tab:
                 "b": 25,
             },
             paper_bgcolor="rgba(0,0,0,0)",
-            font={"color": "#f8fafc"},
+            plot_bgcolor="rgba(0,0,0,0)",
+            font={"color": "#334155"},
         )
 
         st.plotly_chart(
@@ -2405,11 +2891,7 @@ with validation_tab:
             ]
         )
 
-        st.dataframe(
-            status_table,
-            hide_index=True,
-            width="stretch",
-        )
+        render_dashboard_table(status_table)
 
         st.info(
             "The original GPT and Claude scores are preserved. "
@@ -2439,11 +2921,7 @@ with health_tab:
             "One or more dashboard consistency checks failed."
         )
 
-    st.dataframe(
-        health_table,
-        hide_index=True,
-        width="stretch",
-    )
+    render_dashboard_table(health_table)
 
     st.markdown("### Source file status")
 
@@ -2469,10 +2947,8 @@ with health_tab:
             }
         )
 
-    st.dataframe(
-        pd.DataFrame(file_rows),
-        hide_index=True,
-        width="stretch",
+    render_dashboard_table(
+        pd.DataFrame(file_rows)
     )
 
     st.info(
@@ -2480,3 +2956,59 @@ with health_tab:
         "will be connected in a later step after their public "
         "data contract is reviewed."
     )
+
+# SIDEBAR_NAV_VISIBILITY_FIX
+st.markdown(
+    """
+    <style>
+    section[data-testid="stSidebar"]
+    [data-testid="stSidebarNav"] {
+        padding-top: 0.4rem;
+        padding-bottom: 0.75rem;
+    }
+
+    section[data-testid="stSidebar"]
+    [data-testid="stSidebarNav"] a,
+    section[data-testid="stSidebar"]
+    a[data-testid="stSidebarNavLink"] {
+        color: #f8fafc !important;
+        opacity: 1 !important;
+        border-radius: 10px !important;
+        margin: 0.15rem 0.35rem !important;
+        transition:
+            background-color 0.2s ease,
+            border-color 0.2s ease !important;
+    }
+
+    section[data-testid="stSidebar"]
+    [data-testid="stSidebarNav"] a span,
+    section[data-testid="stSidebar"]
+    a[data-testid="stSidebarNavLink"] span {
+        color: #f8fafc !important;
+        opacity: 1 !important;
+        font-weight: 700 !important;
+    }
+
+    section[data-testid="stSidebar"]
+    [data-testid="stSidebarNav"] a[aria-current="page"],
+    section[data-testid="stSidebar"]
+    a[data-testid="stSidebarNavLink"][aria-current="page"] {
+        background:
+            linear-gradient(
+                90deg,
+                rgba(37, 99, 235, 0.32),
+                rgba(124, 58, 237, 0.28)
+            ) !important;
+        border: 1px solid rgba(96, 165, 250, 0.45) !important;
+    }
+
+    section[data-testid="stSidebar"]
+    [data-testid="stSidebarNav"] a:hover,
+    section[data-testid="stSidebar"]
+    a[data-testid="stSidebarNavLink"]:hover {
+        background: rgba(255, 255, 255, 0.10) !important;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
