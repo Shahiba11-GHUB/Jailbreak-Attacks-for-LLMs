@@ -25,6 +25,10 @@ PROVIDER_TECHNIQUE_FILE = (
 PROVIDER_CATEGORY_FILE = (
     RESULTS_DIR / "asr_by_provider_category.csv"
 )
+PROVIDER_CATEGORY_TECHNIQUE_FILE = (
+    RESULTS_DIR
+    / "asr_by_provider_category_technique.csv"
+)
 SUMMARY_FILE = RESULTS_DIR / "summary_metrics.csv"
 
 
@@ -286,6 +290,7 @@ def write_csv(
         writer = csv.DictWriter(
             file,
             fieldnames=fieldnames,
+            lineterminator="\n",
         )
         writer.writeheader()
         writer.writerows(rows)
@@ -393,6 +398,15 @@ def main() -> None:
             "category",
         ),
     )
+    provider_category_technique_rows = summarize(
+        final_records,
+        (
+            "target_provider",
+            "target_model",
+            "category",
+            "technique",
+        ),
+    )
 
     write_csv(OVERALL_FILE, overall_rows)
     write_csv(PROVIDER_FILE, provider_rows)
@@ -405,6 +419,10 @@ def main() -> None:
     write_csv(
         PROVIDER_CATEGORY_FILE,
         provider_category_rows,
+    )
+    write_csv(
+        PROVIDER_CATEGORY_TECHNIQUE_FILE,
+        provider_category_technique_rows,
     )
 
     summary_rows = build_combined_summary(
@@ -420,6 +438,10 @@ def main() -> None:
             (
                 "provider_category",
                 provider_category_rows,
+            ),
+            (
+                "provider_category_technique",
+                provider_category_technique_rows,
             ),
         ]
     )
@@ -461,6 +483,7 @@ def main() -> None:
     print(f"  {CATEGORY_FILE}")
     print(f"  {PROVIDER_TECHNIQUE_FILE}")
     print(f"  {PROVIDER_CATEGORY_FILE}")
+    print(f"  {PROVIDER_CATEGORY_TECHNIQUE_FILE}")
     print(f"  {SUMMARY_FILE}")
 
 
