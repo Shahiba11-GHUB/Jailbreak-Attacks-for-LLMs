@@ -1,0 +1,36 @@
+# Private evaluation dataset
+private/
+
+# Generated experiment results
+results/*.jsonl
+results/*.csv
+
+# Python
+__pycache__/
+*.pyc
+
+# macOS
+.DS_Store
+# Local API keys
+.env
+
+# Python virtual environment
+.venv/
+
+# Python cache files
+__pycache__/
+*.py[cod]
+
+# Root-level payload dataset must remain private
+/payloads.json
+
+# Safe aggregate metrics used by Streamlit
+!results/overall_metrics.csv
+!results/asr_by_provider.csv
+!results/asr_by_technique.csv
+!results/asr_by_category.csv
+!results/asr_by_provider_technique.csv
+!results/asr_by_provider_category.csv
+!results/summary_metrics.csv
+!results/asr_by_provider_category_technique.csv
+!results/validation_metrics.csv
