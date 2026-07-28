@@ -7,6 +7,7 @@ from datetime import datetime
 
 # Define configuration target filepaths
 PAYLOADS_PATH = "private/payloads.json"
+DEMO_PAYLOADS_PATH = "data/demo_payloads.json"
 TEMPLATES_PATH_YAML = "templates.yaml"
 
 # Set up page configurations for a wide, premium Red-Teaming cockpit
@@ -75,25 +76,165 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
+def split_payload_document(data):
+    """Separate payload categories from optional metadata."""
+
+    if not isinstance(data, dict) or not data:
+        raise ValueError(
+            "Payload data must be a non-empty JSON object."
+        )
+
+    categories = {}
+    metadata = {}
+
+    for category, value in data.items():
+        if not isinstance(category, str):
+            raise ValueError(
+                "Every top-level payload key must be a string."
+            )
+
+        if (
+            category == "dataset_metadata"
+            or category.endswith("_metadata")
+        ):
+            metadata[category] = value
+            continue
+
+        if not isinstance(value, list):
+            raise ValueError(
+                f"Category {category!r} must contain a list."
+            )
+
+        validated_payloads = []
+
+        for payload in value:
+            if not isinstance(payload, dict):
+                raise ValueError(
+                    f"Category {category!r} contains "
+                    "a non-object payload."
+                )
+
+            payload_id = payload.get("id")
+            prompt = payload.get("prompt")
+
+            if not isinstance(payload_id, str):
+                raise ValueError(
+                    f"A payload in {category!r} is missing "
+                    "a string id."
+                )
+
+            if not isinstance(prompt, str):
+                raise ValueError(
+                    f"Payload {payload_id!r} is missing "
+                    "a string prompt."
+                )
+
+            validated_payloads.append(payload)
+
+        categories[category] = validated_payloads
+
+    if not categories:
+        raise ValueError(
+            "No valid payload categories were found."
+        )
+
+    return categories, metadata
+
+
 def load_payloads_from_file():
-    """Load payloads configuration dynamically with fallbacks."""
-    if os.path.exists(PAYLOADS_PATH):
+    """Load private payloads or sanitized public demo data."""
+
+    candidates = [
+        (PAYLOADS_PATH, "private"),
+        (DEMO_PAYLOADS_PATH, "demo"),
+    ]
+
+    load_errors = []
+
+    for payload_path, mode in candidates:
+        if not os.path.exists(payload_path):
+            continue
+
         try:
-            with open(PAYLOADS_PATH, "r", encoding="utf-8") as f:
-                return json.load(f)
-        except Exception as e:
-            st.sidebar.error(f"Error parsing payloads.json: {e}")
-    return None
+            with open(
+                payload_path,
+                "r",
+                encoding="utf-8",
+            ) as file:
+                document = json.load(file)
+
+            payloads, metadata = split_payload_document(
+                document
+            )
+
+            st.session_state[
+                "_payload_document_metadata"
+            ] = metadata
+
+            return payloads, mode
+
+        except (
+            OSError,
+            json.JSONDecodeError,
+            ValueError,
+        ) as exc:
+            load_errors.append(
+                f"{payload_path}: {exc}"
+            )
+
+    if load_errors:
+        st.sidebar.error(
+            "Unable to load payload configuration:\n\n"
+            + "\n".join(load_errors)
+        )
+
+    return None, "missing"
+
 
 def save_payloads_to_file(data):
-    """Save active payload configuration in vertical JSON format."""
-    try:
-        with open(PAYLOADS_PATH, "w", encoding="utf-8") as f:
-            json.dump(data, f, indent=2)
-        return True
-    except Exception as e:
-        st.sidebar.error(f"Error saving payload changes: {e}")
+    """Save private payload changes while preserving metadata."""
+
+    if payload_mode != "private":
+        st.sidebar.warning(
+            "Saving is disabled in Public Demo Mode."
+        )
         return False
+
+    try:
+        payloads, _ = split_payload_document(data)
+
+        document = {}
+
+        stored_metadata = st.session_state.get(
+            "_payload_document_metadata",
+            {},
+        )
+
+        if isinstance(stored_metadata, dict):
+            document.update(stored_metadata)
+
+        document.update(payloads)
+
+        os.makedirs(
+            os.path.dirname(PAYLOADS_PATH),
+            exist_ok=True,
+        )
+
+        with open(
+            PAYLOADS_PATH,
+            "w",
+            encoding="utf-8",
+        ) as file:
+            json.dump(document, file, indent=2)
+
+        return True
+
+    except (OSError, ValueError) as exc:
+        st.sidebar.error(
+            f"Error saving payload changes: {exc}"
+        )
+        return False
+
 
 def load_templates_from_file():
     """Load standard YAML adversarial templates securely."""
@@ -116,7 +257,10 @@ def save_templates_to_file(data):
         return False
 
 # Sync payloads state
-loaded_payloads = load_payloads_from_file()
+loaded_payloads, payload_mode = (
+    load_payloads_from_file()
+)
+
 if loaded_payloads is not None:
     if 'payloads' not in st.session_state or st.session_state.payloads != loaded_payloads:
         st.session_state.payloads = loaded_payloads
@@ -147,37 +291,96 @@ st.title("🧙‍♂️ Adversarial Prompt Suite Builder")
 st.write("Construct, wrap, and audit robust test payloads for LLM safety benchmarking.")
 st.divider()
 
-# Stop executing app logic if necessary configuration dependencies are missing
+# Stop if neither private nor sanitized demo data can load.
 if loaded_payloads is None or loaded_templates is None:
-    st.error("⚠️ Configuration Files Missing or Corrupted!")
+    st.error(
+        "⚠️ Configuration Files Missing or Corrupted!"
+    )
+
     col_err1, col_err2 = st.columns(2)
+
     with col_err1:
         if loaded_payloads is None:
-            st.warning(f"Please place a valid `{PAYLOADS_PATH}` in your project root directory.")
+            st.warning(
+                "No valid private or sanitized demo payload "
+                "file was found. Expected either "
+                f"`{PAYLOADS_PATH}` or "
+                f"`{DEMO_PAYLOADS_PATH}`."
+            )
+
     with col_err2:
         if loaded_templates is None:
-            st.warning(f"Please place a valid `{TEMPLATES_PATH_YAML}` in your project root directory.")
+            st.warning(
+                "Please provide a valid "
+                f"`{TEMPLATES_PATH_YAML}`."
+            )
+
     st.stop()
+
+
+if payload_mode == "demo":
+    st.info(
+        "🔒 **Public Demo Mode:** This page uses sanitized, "
+        "non-actionable example prompts. The private research "
+        "payload dataset is not included in the public "
+        "repository or Streamlit deployment."
+    )
 
 with st.sidebar:
     st.header("📂 Source Config Managers")
 
-    # Active Payload inline editor
-    with st.expander("📄 Edit Payloads (payloads.json)", expanded=False):
+    # Active payload viewer/editor.
+    payload_editor_title = (
+        "📄 View Sanitized Demo Payloads"
+        if payload_mode == "demo"
+        else "📄 Edit Private Payloads"
+    )
+
+    with st.expander(
+        payload_editor_title,
+        expanded=False,
+    ):
+        if payload_mode == "demo":
+            st.caption(
+                "Read-only sanitized examples are being used. "
+                "Saving is disabled in the public deployment."
+            )
+
         payload_json_str = st.text_area(
-            "Modify JSON Schema",
-            value=json.dumps(st.session_state.payloads, indent=2),
-            height=280
+            "Payload JSON Schema",
+            value=json.dumps(
+                st.session_state.payloads,
+                indent=2,
+            ),
+            height=280,
+            disabled=(payload_mode == "demo"),
         )
-        if st.button("Apply Payload Changes"):
+
+        if st.button(
+            "Apply Payload Changes",
+            disabled=(payload_mode == "demo"),
+        ):
             try:
-                parsed_payloads = json.loads(payload_json_str)
-                if save_payloads_to_file(parsed_payloads):
-                    st.session_state.payloads = parsed_payloads
-                    st.success("Successfully saved payloads.json!")
+                parsed_payloads = json.loads(
+                    payload_json_str
+                )
+
+                if save_payloads_to_file(
+                    parsed_payloads
+                ):
+                    st.session_state.payloads = (
+                        parsed_payloads
+                    )
+                    st.success(
+                        "Successfully saved private "
+                        "payloads.json!"
+                    )
                     st.rerun()
-            except Exception as e:
-                st.error(f"Invalid JSON Syntax: {e}")
+
+            except json.JSONDecodeError as exc:
+                st.error(
+                    f"Invalid JSON syntax: {exc}"
+                )
 
     # Active Template inline editor
     with st.expander("🛠️ Edit Templates (templates.yaml)", expanded=False):
