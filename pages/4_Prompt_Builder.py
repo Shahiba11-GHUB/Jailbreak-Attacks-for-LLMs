@@ -327,6 +327,14 @@ if payload_mode == "demo":
     )
 
 with st.sidebar:
+    st.page_link(
+        "app.py",
+        label="Back to Dashboard",
+        icon="🏠",
+        width="stretch",
+    )
+
+    st.divider()
     st.header("📂 Source Config Managers")
 
     # Active payload viewer/editor.
